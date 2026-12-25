@@ -6,12 +6,7 @@ export interface GpuContext {
   info: DeviceInfo;
 }
 
-const OPTIONAL_FEATURES: GPUFeatureName[] = [
-  'shader-f16' as GPUFeatureName,
-  'timestamp-query' as GPUFeatureName,
-  'float32-filterable' as GPUFeatureName,
-  'subgroups' as GPUFeatureName,
-];
+const OPTIONAL_FEATURES: GPUFeatureName[] = ['shader-f16', 'timestamp-query', 'float32-filterable', 'subgroups'];
 
 // `packed_4x8_integer_dot_product` is a WGSL *language* extension (enabled in
 // shader source via `enable packed_4x8_integer_dot_product;`), not a
@@ -29,6 +24,7 @@ const WGSL_I8_DOT_EXTENSION = 'packed_4x8_integer_dot_product';
  * crashing the suite when a feature is missing.
  */
 export async function acquireGpuContext(): Promise<GpuContext> {
+  // oxlint-disable-next-line typescript/no-unnecessary-condition -- the DOM types assume WebGPU; browsers without it must get this error
   if (!('gpu' in navigator) || !navigator.gpu) {
     throw new Error('WebGPU is not available in this browser (navigator.gpu is undefined).');
   }
@@ -68,6 +64,7 @@ export async function acquireGpuContext(): Promise<GpuContext> {
   let vendor: string | undefined;
   let architecture: string | undefined;
   const anyAdapter = adapter as GPUAdapter & { info?: GPUAdapterInfo };
+  // oxlint-disable-next-line typescript/no-unnecessary-condition -- adapter.info is missing in older browsers
   if (anyAdapter.info) {
     vendor = anyAdapter.info.vendor || undefined;
     architecture = anyAdapter.info.architecture || undefined;
@@ -80,15 +77,16 @@ export async function acquireGpuContext(): Promise<GpuContext> {
     description: adapterInfoDescription,
     features: [...device.features].toSorted(),
     limits,
-    supportsF16: device.features.has('shader-f16' as GPUFeatureName),
+    supportsF16: device.features.has('shader-f16'),
+    // oxlint-disable-next-line typescript/no-unnecessary-condition -- wgslLanguageFeatures is missing in older browsers
     supportsI8Dot: Boolean(navigator.gpu.wgslLanguageFeatures?.has(WGSL_I8_DOT_EXTENSION)),
-    supportsTimestampQuery: device.features.has('timestamp-query' as GPUFeatureName),
-    supportsFloat32Filterable: device.features.has('float32-filterable' as GPUFeatureName),
+    supportsTimestampQuery: device.features.has('timestamp-query'),
+    supportsFloat32Filterable: device.features.has('float32-filterable'),
   };
 
   device.addEventListener('uncapturederror', (event) => {
     // eslint-disable-next-line no-console
-    console.error('WebGPU uncaptured error:', (event as GPUUncapturedErrorEvent).error);
+    console.error('WebGPU uncaptured error:', event.error);
   });
 
   return { adapter, device, info };

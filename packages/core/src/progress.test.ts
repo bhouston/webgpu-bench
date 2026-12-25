@@ -123,6 +123,7 @@ describe('coverage-first SuiteProgress', () => {
     expect(p.displayFraction).toBeNull();
     expect(p.remainingSeconds).toBeNull();
     p.finish();
+    // oxlint-disable-next-line typescript/no-deprecated -- covers the deprecated getter until it is removed
     expect(p.fraction).toBe(1);
   });
 

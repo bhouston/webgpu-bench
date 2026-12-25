@@ -13,7 +13,13 @@ test('every kernel runs clean', { timeout: 120_000 }, async () => {
   // Keep the same workload and sampling coverage, with shorter idle gaps in
   // this correctness-only test. The responsiveness test below uses the
   // production idle default; throughput comparisons also keep that default.
-  for await (const r of runSuite({ computeThreads: 4096, targetMs: 20, minRounds: 3, maxRounds: 3, idleMs: 10 })) {
+  for await (const r of runSuite({
+    computeThreads: 4096,
+    targetMs: 20,
+    minRounds: 3,
+    maxRounds: 3,
+    idleMs: 10,
+  })) {
     if (r.status === 'running') continue;
     results.push(r);
   }
@@ -43,8 +49,14 @@ test(
     const start = performance.now();
     const timer = setInterval(() => ticks.push(performance.now() - start), pollMs);
     try {
-      for await (const r of runSuite({ computeThreads: 4096, targetMs: 50, minRounds: 1, maxRounds: 1, warmups: 0 })) {
-        void r;
+      for await (const _result of runSuite({
+        computeThreads: 4096,
+        targetMs: 50,
+        minRounds: 1,
+        maxRounds: 1,
+        warmups: 0,
+      })) {
+        // drain the generator
       }
     } finally {
       clearInterval(timer);
@@ -54,7 +66,7 @@ test(
     for (let i = 1; i < ticks.length; i++) {
       // Generous tolerance for scheduler jitter; a real main-thread stall
       // (e.g. a synchronous GPU readback) would blow way past this.
-      expect(ticks[i]! - ticks[i - 1]!).toBeLessThan(pollMs + 150);
+      expect(ticks[i] - ticks[i - 1]).toBeLessThan(pollMs + 150);
     }
   },
 );

@@ -21,9 +21,10 @@ const { values } = parseArgs({
 });
 
 function random(seed) {
+  let state = seed;
   return () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 2 ** 32;
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 2 ** 32;
   };
 }
 
@@ -259,7 +260,7 @@ function evaluate(traces, display = false) {
         ['fraction', fraction, at / trace.totalMs],
         ['eta', eta, (trace.totalMs - at) / 1000],
       ]) {
-        if (estimate == null) continue;
+        if (estimate === null) continue;
         const error = Math.abs(estimate / truth - 1);
         summary[`${key}Visible`] += step;
         summary[`${key}Good`] += error <= 0.2 ? step : 0;

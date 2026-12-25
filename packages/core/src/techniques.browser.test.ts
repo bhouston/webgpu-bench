@@ -18,6 +18,7 @@ beforeAll(async () => {
   ctx = await acquireGpuContext();
 });
 afterAll(() => {
+  // oxlint-disable-next-line typescript/no-unnecessary-condition -- ctx stays unset if beforeAll failed
   ctx?.device.destroy();
 });
 
@@ -28,18 +29,18 @@ function reference(spec: TechniqueSpec, data: ReturnType<typeof techniqueData>):
     for (let i = 0; i < count; i++)
       for (let field = 0; field < 3; field++) {
         const p = particleAddress(spec.variant, i, field, padded);
-        result[p] = input[p]! + input[particleAddress(spec.variant, i, field + 3, padded)]! * 0.125;
+        result[p] = input[p] + input[particleAddress(spec.variant, i, field + 3, padded)] * 0.125;
       }
     return result;
   }
   if (spec.family === 'atomic') {
     const bins = Array<number>(32).fill(0);
-    for (let i = 0; i < count; i++) bins[input[i]!]!++;
+    for (let i = 0; i < count; i++) bins[input[i]]++;
     return bins;
   }
   if (spec.family === 'reduction') {
     const sums = Array<number>(Math.ceil(count / 256)).fill(0);
-    for (let i = 0; i < count; i++) sums[Math.floor(i / 256)]! += input[i]!;
+    for (let i = 0; i < count; i++) sums[Math.floor(i / 256)] += input[i];
     return sums;
   }
   if (spec.family === 'dependent') {
@@ -55,7 +56,7 @@ function reference(spec: TechniqueSpec, data: ReturnType<typeof techniqueData>):
       let sum = 0;
       for (let dy = -1; dy <= 1; dy++)
         for (let dx = -1; dx <= 1; dx++) {
-          sum += input[base + ((row + dy + 16) % 16) * 16 + ((col + dx + 16) % 16)]!;
+          sum += input[base + ((row + dy + 16) % 16) * 16 + ((col + dx + 16) % 16)];
         }
       return sum / 9;
     });
@@ -66,14 +67,15 @@ function reference(spec: TechniqueSpec, data: ReturnType<typeof techniqueData>):
       for (let k = 0; k < rounds; k++) {
         h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
         for (let c = 0; c < 4; c++) {
-          const x = result[i * 4 + c]!;
+          const x = result[i * 4 + c];
           result[i * 4 + c] = (h >>> (c * 8)) & 1 ? x * 0.5 - 0.5 : x * 0.75 + 0.25;
         }
       }
     }
     return result;
   }
-  return Array.from(input.slice(0, count), (v) => {
+  return Array.from(input.slice(0, count), (start) => {
+    let v = start;
     for (let k = 0; k < rounds; k++) v = v * 0.75 + 0.125;
     return v;
   });
@@ -105,7 +107,7 @@ for (const spec of TECHNIQUE_SPECS) {
           let maxError = 0;
           for (let i = 0; i < actual.length; i++) {
             expect(Number.isFinite(actual[i])).toBe(true);
-            maxError = Math.max(maxError, Math.abs(actual[i]! - expected[i]!));
+            maxError = Math.max(maxError, Math.abs(actual[i] - expected[i]));
           }
           expect(maxError, `count=${count}, repetitions=${repetitions}`).toBeLessThan(built.data.integer ? 0.5 : 1e-6);
         }
@@ -199,7 +201,7 @@ for (const family of ['workgroup', 'layout', 'tile', 'reduction', 'branch', 'ato
           if (spec.family !== 'layout') return Array.from(values);
           return Array.from(
             { length: built.data.count * 8 },
-            (_, index) => values[particleAddress(spec.variant, Math.floor(index / 8), index % 8, built.data.padded)]!,
+            (_, index) => values[particleAddress(spec.variant, Math.floor(index / 8), index % 8, built.data.padded)],
           );
         };
         const input = canonical(built.data.input);
@@ -216,7 +218,7 @@ for (const family of ['workgroup', 'layout', 'tile', 'reduction', 'branch', 'ato
         expect(output.length).toBe(baseline.output.length);
         let maxError = 0;
         for (let i = 0; i < output.length; i++) {
-          maxError = Math.max(maxError, Math.abs(output[i]! - baseline.output[i]!));
+          maxError = Math.max(maxError, Math.abs(output[i] - baseline.output[i]));
         }
         if (built.data.integer) expect(maxError).toBe(0);
         else expect(maxError).toBeLessThan(1e-6);
