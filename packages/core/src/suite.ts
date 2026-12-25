@@ -146,6 +146,7 @@ export async function* runSuite(options: SuiteOptions = {}): AsyncGenerator<Benc
   try {
     while (true) {
       while (queue.length > 0) yield queue.shift()!;
+      // oxlint-disable-next-line typescript/no-unnecessary-condition -- done is set by the promise callbacks above
       if (done) break;
       await new Promise<void>((resolve) => {
         wake = resolve;

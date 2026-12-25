@@ -15,11 +15,12 @@ const SI = ['', 'k', 'M', 'G', 'T', 'P'];
 /** 1.544e12, 'FLOP' -> '1.54 TFLOP/s' */
 export function formatRate(value: number, unit: string): string {
   let i = 0;
-  while (value >= 1000 && i < SI.length - 1) {
-    value /= 1000;
+  let scaled = value;
+  while (scaled >= 1000 && i < SI.length - 1) {
+    scaled /= 1000;
     i++;
   }
-  return `${value.toFixed(2)} ${SI[i]}${unit}/s`;
+  return `${scaled.toFixed(2)} ${SI[i]}${unit}/s`;
 }
 
 /** One line per benchmark: id, then the headline rate — or, for a skipped/failed row, why. */

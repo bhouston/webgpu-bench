@@ -15,6 +15,7 @@ beforeAll(async () => {
   ctx = await acquireGpuContext();
 });
 afterAll(() => {
+  // oxlint-disable-next-line typescript/no-unnecessary-condition -- ctx stays unset if beforeAll failed
   ctx?.device.destroy();
 });
 
@@ -89,10 +90,10 @@ function matrixReference(idx: number, iterations: number, mat4: boolean): number
   ]);
   for (let i = 0; i < iterations; i++) {
     const next = c.map(
-      (v, row) => v + x.reduce((sum, value, col) => sum + value * (mat4 ? columns[col]![row]! : rows[row]![col]!), 0),
+      (v, row) => v + x.reduce((sum, value, col) => sum + value * (mat4 ? columns[col][row] : rows[row][col]), 0),
     );
     x = mat4 ? next : [...x.slice(4), ...next];
-    c = [c[1]!, c[2]!, c[3]!, c[0]!];
+    c = [c[1], c[2], c[3], c[0]];
   }
   return x.reduce((sum, value) => sum + value, 0);
 }
@@ -112,11 +113,11 @@ for (const precision of ['f32', 'f16']) {
           const result = await readFloat32(ctx.device, output, threads + 1);
           for (let idx = 0; idx < threads; idx++) {
             const expected = matrixReference(idx, iterations, shape === 'mat4');
-            expect(Math.abs(result[idx]! - expected), `idx=${idx}, iterations=${iterations}`).toBeLessThan(
+            expect(Math.abs(result[idx] - expected), `idx=${idx}, iterations=${iterations}`).toBeLessThan(
               precision === 'f16' ? 0.015 : 0.00001,
             );
-            expect(result[idx]!).toBeGreaterThan(0.1);
-            expect(result[idx]!).toBeLessThan(8);
+            expect(result[idx]).toBeGreaterThan(0.1);
+            expect(result[idx]).toBeLessThan(8);
           }
           expect(result[threads]).toBe(-99);
         }
@@ -157,13 +158,13 @@ for (const builtin of [false, true]) {
               const weight = pos - left;
               for (let channel = 0; channel < 4; channel++) {
                 expected +=
-                  texels[((left + width) % width) * 4 + channel]! * (1 - weight) +
-                  texels[((left + 1 + width) % width) * 4 + channel]! * weight;
+                  texels[((left + width) % width) * 4 + channel] * (1 - weight) +
+                  texels[((left + 1 + width) % width) * 4 + channel] * weight;
               }
             }
             // Filtering weights may have limited precision; use a per-sample
             // tolerance for hardware filtering, tighter for manual arithmetic.
-            expect(Math.abs(result[idx]! - expected)).toBeLessThan(iterations * (builtin ? 0.005 : 0.00001));
+            expect(Math.abs(result[idx] - expected)).toBeLessThan(iterations * (builtin ? 0.005 : 0.00001));
           }
           expect(result[threads]).toBe(-99);
         }
