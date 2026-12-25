@@ -6,12 +6,7 @@ export interface GpuContext {
   info: DeviceInfo;
 }
 
-const OPTIONAL_FEATURES: GPUFeatureName[] = [
-  'shader-f16',
-  'timestamp-query',
-  'float32-filterable',
-  'subgroups',
-];
+const OPTIONAL_FEATURES: GPUFeatureName[] = ['shader-f16', 'timestamp-query', 'float32-filterable', 'subgroups'];
 
 // `packed_4x8_integer_dot_product` is a WGSL *language* extension (enabled in
 // shader source via `enable packed_4x8_integer_dot_product;`), not a
@@ -91,7 +86,7 @@ export async function acquireGpuContext(): Promise<GpuContext> {
 
   device.addEventListener('uncapturederror', (event) => {
     // eslint-disable-next-line no-console
-    console.error('WebGPU uncaptured error:', (event).error);
+    console.error('WebGPU uncaptured error:', event.error);
   });
 
   return { adapter, device, info };
