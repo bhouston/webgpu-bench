@@ -10,7 +10,14 @@ const T_975 = [
   2.101, 2.093, 2.086, 2.08, 2.074, 2.069, 2.064, 2.06, 2.056, 2.052, 2.048, 2.045, 2.042,
 ];
 
-/** Student-t multiplier for a two-sided 95% confidence interval with `df` degrees of freedom. */
+/**
+ * Student-t multiplier for a two-sided 95% confidence interval with `df` degrees of freedom.
+ *
+ * @requires Number.isSafeInteger(df)
+ * @ensures df < 1 || (result >= 2 && result < 13)
+ * @ensures df >= 1 || result === Number.POSITIVE_INFINITY
+ * @ensures df < 30 || result === 2.042
+ */
 export function tQuantile975(df: number): number {
   if (df < 1) return Number.POSITIVE_INFINITY;
   return T_975[Math.min(df, T_975.length) - 1]!;
@@ -70,7 +77,13 @@ export function isBestStable(values: readonly number[], opts: BestStableOptions)
   return best >= priorBest * (1 - opts.tolerance);
 }
 
-/** True when `sampleMs` is more than `threshold` (fraction) slower than `bestMs` — the signature of a throttled run. */
+/**
+ * True when `sampleMs` is more than `threshold` (fraction) slower than `bestMs` — the signature of a throttled run.
+ *
+ * @ensures !result || (Number.isFinite(bestMs) && bestMs > 0)
+ * @ensures !result || sampleMs > bestMs * (1 + threshold)
+ * @ensures !(bestMs > 0 && Number.isFinite(bestMs) && sampleMs > bestMs * (1 + threshold)) || result
+ */
 export function isThrottled(sampleMs: number, bestMs: number, threshold: number): boolean {
   if (!Number.isFinite(bestMs) || bestMs <= 0) return false;
   return sampleMs > bestMs * (1 + threshold);

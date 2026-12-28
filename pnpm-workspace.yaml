@@ -21,6 +21,8 @@ allowBuilds:
   webgpu: false
 
 minimumReleaseAgeExclude:
+  - '@rattlescript/cli@0.0.16'
+  - '@rattlescript/core@0.0.16'
   - vitest-command-line
   - yargs-file-commands
   - '@clidoc/core@1.1.0'

@@ -2,6 +2,7 @@
   <a href="https://npmjs.com/package/webgpu-bench-core"><img src="https://img.shields.io/npm/v/webgpu-bench-core.svg" alt="npm package"></a>
   <a href="https://www.npmtrends.com/webgpu-bench-core"><img src="https://img.shields.io/npm/dw/webgpu-bench-core.svg" alt="npm downloads"></a>
   <a href="https://codecov.io/gh/bhouston/webgpu-bench"><img src="https://codecov.io/gh/bhouston/webgpu-bench/branch/main/graph/badge.svg" alt="coverage"></a>
+  <a href="https://github.com/bhouston/webgpu-bench/actions/workflows/verify.yml"><img src="https://raw.githubusercontent.com/bhouston/webgpu-bench/rattlescript-badges/verified.svg" alt="RattleScript verified coverage"></a>
   <a href="https://discord.gg/fwupDN493R"><img src="https://img.shields.io/badge/chat-discord-blue?style=flat&logo=discord" alt="discord chat"></a>
 </p>
 <br/>
