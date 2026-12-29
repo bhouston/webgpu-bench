@@ -43,7 +43,7 @@
     "webgpu": "^0.6.2",
     "webgpu-bench-core": "workspace:*",
     "yargs": "^18.2.0",
-    "yargs-file-commands": "^2.1.0"
+    "yargs-file-commands": "^2.1.2"
   },
   "devDependencies": {
     "@types/yargs": "^17.0.35",
